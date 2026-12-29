@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b4b">
+<link rel="icon" href="data:,"><title>冰湖裂线 · Floe Lines</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#0b223d;color:#efffff;user-select:none;font:14px system-ui,sans-serif}canvas{display:block;touch-action:none;position:fixed;inset:0;width:100vw;height:100dvh}
+#splash{display:grid;place-content:center;justify-items:center;background:radial-gradient(ellipse at 50% 55%,#246686,#0b203b 73%);letter-spacing:.25em}
+#splash i{border:2px solid #9affff;box-shadow:0 0 30px #56faff88,inset 0 0 18px #76eeff;border-radius:50%;width:44px;height:44px;animation:bob 1.6s ease-in-out alternate infinite}
+@keyframes bob{to{transform:translateY(-14px) scale(.86)}}
+header,nav,aside{position:fixed;z-index:1}header{top:4vh;left:3.6vw;pointer-events:none;text-shadow:0 2px 12px #05204188}
+small{color:#96efe7;font:600 10px system-ui;letter-spacing:.42em}
+h1{margin:5px 0 0;font: bold clamp(23px,2.5vw,42px) 'Songti SC',serif;letter-spacing:.17em}
+nav{right:3vw;top:4vh;display:flex;gap:9px}
+button,aside{color:#f1ffff;border:1px solid #acf3ff42;background:#092440c9;backdrop-filter:blur(12px);border-radius:40px;box-shadow:0 5px 20px #03152b33}
+button{cursor:pointer;font:inherit;height:42px;min-width:42px;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:6px}
+button:first-child{padding:0}button:hover{background:#24556a}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
+aside{pointer-events:none;left:50%;bottom:max(3.6vh,env(safe-area-inset-bottom));transform:translateX(-50%);padding:11px 18px;white-space:nowrap;letter-spacing:.06em;display:flex;align-items:center;gap:10px}
+aside svg{color:#90ffff}span{font-size:12px;color:#c3ddea;border-left:1px solid #9dbfdc80;padding-left:12px}
+@media(max-width:650px){header{left:5vw}nav{right:5vw}aside{flex-wrap:wrap;justify-content:center;gap:5px;width:max-content;padding:12px 24px;border-radius:26px;max-width:95vw}span{display:block;border:0;padding:0;width:100%;text-align:center}button{height:38px;min-width:38px}}
+</style>  <script type="module" crossorigin src="/floe-lines-web/assets/index-DNXLK3oI.js"></script>
+</head>
+<body>
+<div id="splash" role="status"><i></i><h1>冰湖裂线</h1><p>冰层下，气泡正在聚拢…</p></div>
+<header><small>FLOE LINES</small><h1>冰湖裂线</h1></header>
+<nav><button id="sound" aria-label="声音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m-5 0 5-5"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button>
+<button id="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 1 7M4 4v6h6"/></svg>重置</button></nav>
+<aside><svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="6.5"/><circle cx="18" cy="6" r="3"/><path d="M6 14q0-2 2-3"/></svg><b>点气泡凿冰</b><span>拖动环绕 · 滚轮或双指缩放</span></aside>
+<!-- GAME-LOADING-BOOT:START -->
+<style data-game-loading>
+#splash{position:fixed;inset:0;z-index:2147483647;transition:opacity .32s ease}
+#splash[data-loading-state="done"]{opacity:0;pointer-events:none}
+#splash [data-loading-progress]{display:flex;align-items:center;gap:10px;width:min(240px,64vw);margin-top:12px}
+#splash [data-loading-progress][hidden]{display:none}
+#splash [data-loading-progress] progress{flex:1;height:6px;accent-color:currentColor}
+#splash [data-loading-percent]{font-style:normal;font-size:12px;letter-spacing:.04em;min-width:3em;text-align:right;font-variant-numeric:tabular-nums;opacity:.88}
+#splash [data-loading-retry]{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px}
+#splash [data-loading-retry][hidden]{display:none}
+#splash [data-loading-error]{margin:0;font-size:13px;opacity:.9;letter-spacing:.04em}
+#splash [data-loading-retry-btn]{appearance:none;border:1px solid currentColor;background:transparent;color:inherit;padding:7px 18px;border-radius:999px;font:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer}
+#splash [data-loading-retry-btn]:hover{opacity:.82}
+@media (prefers-reduced-motion:reduce){#splash{transition:none}}
+</style>
+<script data-game-loading>
+(function(){
+  var el=document.getElementById('splash');
+  if(!el||window.__GAME_LOADING__)return;
+  el.setAttribute('data-loading-state','loading');
+  var textEl=el.querySelector('[data-loading-text]')||el.querySelector('span');
+  if(textEl)textEl.setAttribute('data-loading-text','');
+  var progWrap=el.querySelector('[data-loading-progress]');
+  if(!progWrap){
+    progWrap=document.createElement('div');
+    progWrap.setAttribute('data-loading-progress','');
+    progWrap.hidden=true;
+    progWrap.innerHTML='<progress value="0" max="1" aria-label="加载进度"></progress><em data-loading-percent></em>';
+    el.appendChild(progWrap);
+  }
+  var bar=progWrap.querySelector('progress');
+  var pct=progWrap.querySelector('[data-loading-percent]');
+  var retryWrap=el.querySelector('[data-loading-retry]');
+  if(!retryWrap){
+    retryWrap=document.createElement('div');
+    retryWrap.setAttribute('data-loading-retry','');
+    retryWrap.hidden=true;
+    retryWrap.innerHTML='<p data-loading-error></p><button type="button" data-loading-retry-btn>重新加载</button>';
+    el.appendChild(retryWrap);
+  }
+  var errEl=retryWrap.querySelector('[data-loading-error]');
+  var retryBtn=retryWrap.querySelector('[data-loading-retry-btn]');
+  if(retryBtn){retryBtn.onclick=function(){location.reload();};}
+  var state='loading';
+  var STALL_MS=45000;
+  var slowMsg='加载耗时较长，可点击重试';
+  var slowTimer=0;
+  var lastRatio=-1;
+  var lastMsg=textEl?textEl.textContent:'';
+  function clearSlow(){
+    if(slowTimer){clearTimeout(slowTimer);slowTimer=0;}
+  }
+  function hideSlow(){
+    el.removeAttribute('data-loading-slow');
+    if(errEl&&errEl.textContent===slowMsg)errEl.textContent='';
+    if(state==='loading')retryWrap.hidden=true;
+  }
+  function armSlow(){
+    clearSlow();
+    if(state!=='loading')return;
+    slowTimer=setTimeout(function(){
+      if(state!=='loading')return;
+      el.setAttribute('data-loading-slow','true');
+      if(errEl&&!errEl.textContent)errEl.textContent=slowMsg;
+      retryWrap.hidden=false;
+    },STALL_MS);
+  }
+  function bumpSlow(){
+    hideSlow();
+    armSlow();
+  }
+  armSlow();
+  function cleanup(){
+    clearSlow();
+    window.removeEventListener('error',onErr,true);
+    window.removeEventListener('unhandledrejection',onRej);
+  }
+  function fail(msg){
+    if(state==='done')return;
+    state='error';
+    cleanup();
+    el.removeAttribute('data-loading-slow');
+    el.setAttribute('data-loading-state','error');
+    if(errEl)errEl.textContent=msg||'资源加载失败，请检查网络后重试';
+    retryWrap.hidden=false;
+  }
+  function onErr(e){
+    if(state!=='loading')return;
+    var t=e&&e.target;
+    if(t&&t!==window&&(t.tagName==='SCRIPT'||(t.tagName==='LINK'&&t.rel==='stylesheet'))){
+      fail('核心资源加载失败，请检查网络后重试');
+      return;
+    }
+    if(e&&e.error){fail('游戏启动异常，请点击重新加载');}
+  }
+  function onRej(){
+    if(state!=='loading')return;
+    fail('资源初始化失败，请点击重新加载');
+  }
+  window.addEventListener('error',onErr,true);
+  window.addEventListener('unhandledrejection',onRej);
+  window.__GAME_LOADING__={
+    getState:function(){return state;},
+    setMessage:function(msg){
+      if(state!=='loading'||!msg)return;
+      var s=String(msg);
+      if(textEl)textEl.textContent=s;
+      if(s!==lastMsg){lastMsg=s;bumpSlow();}
+    },
+    setProgress:function(loaded,total,msg){
+      if(state!=='loading')return;
+      var advanced=false;
+      if(msg){
+        var s=String(msg);
+        if(textEl)textEl.textContent=s;
+        if(s!==lastMsg){lastMsg=s;lastRatio=-1;advanced=true;}
+      }
+      if(typeof total==='number'&&total>0&&typeof loaded==='number'&&loaded>=0){
+        var r=Math.max(0,Math.min(1,loaded/total));
+        progWrap.hidden=false;
+        if(bar)bar.value=r;
+        if(pct)pct.textContent=Math.round(r*100)+'%';
+        if(r>lastRatio){lastRatio=r;advanced=true;}
+      }
+      if(advanced)bumpSlow();
+    },
+    fail:fail,
+    ready:function(){
+      if(state!=='loading')return;
+      state='done';
+      cleanup();
+      var remove=function(){if(el.parentNode)el.parentNode.removeChild(el);};
+      var hide=function(){
+        el.setAttribute('data-loading-state','done');
+        el.addEventListener('transitionend',remove,{once:true});
+        setTimeout(remove,500);
+      };
+      if(typeof requestAnimationFrame==='function')requestAnimationFrame(hide);
+      else hide();
+    }
+  };
+})();
+</script>
+<!-- GAME-LOADING-BOOT:END --></body></html>
